@@ -1,1 +1,97 @@
-# itachi-filter
+# Karasu Bunshin Camera Filter
+
+A real-time webcam filter inspired by Itachi's crow clone technique: trigger a dissolve into a flock of crows and make yourself vanish from the camera. You can trigger it with the keyboard or with a hand seal gesture.
+
+## Features
+
+- **Empty background capture** — leave the frame for 5 seconds to snapshot the empty room.
+- **Crow dissolve** — your silhouette breaks apart into particles and flying crows.
+- **Hand seal trigger** — hold a two-finger seal (or bring two index fingertips together) to trigger or return, no keyboard needed.
+- **Ghost mode** — optionally hide your silhouette without capturing a background first.
+- **Clean HUD** — hide all on-screen text for recording or OBS.
+
+## Requirements
+
+- Python 3.10+
+- A webcam
+- Dependencies in `requirements.txt`: `opencv-contrib-python`, `numpy`, `mediapipe`
+
+The models `hand_landmarker.task` and `selfie.tflite` are bundled in this repository.
+
+## Installation
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+# source .venv/bin/activate   # macOS / Linux
+pip install -r requirements.txt
+```
+
+## Usage
+
+```bash
+python main.py
+```
+
+Optional flags:
+
+| Flag | Description |
+| --- | --- |
+| `--camera 0` | Select camera device index (default `0`). |
+| `--no-hands` | Disable hand tracking and use the keyboard only. |
+| `--ghost` | Hide your silhouette using selfie segmentation, no background capture needed. |
+| `--clean` | Hide all on-screen text (useful for OBS). |
+
+### Keyboard controls
+
+| Key | Action |
+| --- | --- |
+| `B` | Start background capture. Leave the camera view for 5 seconds. In ghost mode, `B` exits ghost mode and re-captures. |
+| `Enter` | Use the captured empty room as the background (preview mode). |
+| `Space` | Toggle the crow dissolve effect (vanish / return). |
+| `C` | Toggle the HUD text on/off. |
+| `Q` / `Esc` | Quit. |
+
+### Typical flow
+
+1. Run `python main.py`.
+2. Press `B` and step out of the camera view for 5 seconds.
+3. Come back and press `Enter` to use the captured empty room.
+4. Press `Space` to vanish into crows; press `Space` again to return.
+
+### Hand seal gesture
+
+When hand tracking is active (default), you can trigger the same effect without touching the keyboard:
+
+- Raise your index and middle fingers together (or bring the index fingertips of both hands close together).
+- Hold the seal for about 80% of the hold timer.
+- The effect fires; release the seal to return.
+
+The HUD shows hand detection status and hold progress.
+
+### Ghost mode
+
+```bash
+python main.py --ghost
+```
+
+Ghost mode segments your body and blends it into a softened, shadowy background, so you can create the disappearing effect without an empty-room snapshot. The background updates continuously while the effect is idle.
+
+## Running tests
+
+```bash
+python -m unittest test_scene.py test_hands.py
+```
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `main.py` | Entry point: camera loop, CLI flags, HUD. |
+| `camera.py` | Camera opening and frame reading. |
+| `scene.py` | Effect state machine and background/effect lifecycle. |
+| `effects.py` | Dissolve particle system and crow rendering. |
+| `hand_tracker.py` | MediaPipe hand landmark detection, seal recognition, hold logic. |
+| `ghost.py` | Selfie segmentation silhouette hider. |
+| `test_scene.py`, `test_hands.py` | Unit tests. |
+| `hand_landmarker.task`, `selfie.tflite` | MediaPipe models. |
