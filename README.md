@@ -4,7 +4,7 @@ A real-time webcam filter inspired by Itachi's crow clone technique: trigger a d
 
 ## Features
 
-- **Empty background capture** — leave the frame for 5 seconds to snapshot the empty room.
+- **Looping background** — after a 5-second countdown, record 5 seconds of video in memory for continuous playback while hidden.
 - **Crow dissolve** — your silhouette breaks apart into particles and flying crows.
 - **Hand seal trigger** — hold a two-finger seal (or bring two index fingertips together) to trigger or return, no keyboard needed.
 - **Ghost mode** — optionally hide your silhouette without capturing a background first.
@@ -46,7 +46,7 @@ Optional flags:
 
 | Key | Action |
 | --- | --- |
-| `B` | Start background capture. Leave the camera view for 5 seconds. In ghost mode, `B` exits ghost mode and re-captures. |
+| `B` | Start the countdown and stay out of view until the preview appears. This also exits ghost mode. |
 | `Enter` | Use the captured empty room as the background (preview mode). |
 | `Space` | Toggle the crow dissolve effect (vanish / return). |
 | `C` | Toggle the HUD text on/off. |
@@ -55,8 +55,8 @@ Optional flags:
 ### Typical flow
 
 1. Run `python main.py`.
-2. Press `B` and step out of the camera view for 5 seconds.
-3. Come back and press `Enter` to use the captured empty room.
+2. Press `B` and step out of view during the 5-second countdown. Stay out for the next 5 seconds of recording.
+3. Return once the video preview starts. Press `Enter` to accept the loop or `B` to retry.
 4. Press `Space` to vanish into crows; press `Space` again to return.
 
 ### Hand seal gesture

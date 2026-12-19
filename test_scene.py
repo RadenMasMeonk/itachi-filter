@@ -5,6 +5,28 @@ from effects import Formation, CROW_COUNT
 
 
 class SceneTest(unittest.TestCase):
+    def test_loop(self):
+        s = Scene()
+        dark = np.full((90, 160, 3), 40, np.uint8)
+        light = np.full_like(dark, 200)
+        s.key(ord("b"), 0)
+        s.draw(light, 4)
+        s.draw(dark, 5)
+        s.key(13, 6)
+        self.assertIsNone(s.background)
+        for i in range(1, 300):
+            s.draw(dark if i < 120 else light, 5 + i/60)
+        self.assertLessEqual(len(s.loop.frames), 150)
+        np.testing.assert_array_equal(s.draw(light, 10)[0], dark)
+        np.testing.assert_array_equal(s.draw(dark, 13)[0], light)
+        s.key(13, 13)
+        s.key(32, 13.1)
+        np.testing.assert_array_equal(s.draw(light, 15.2)[0], dark)
+        np.testing.assert_array_equal(s.draw(dark, 18)[0], light)
+        np.testing.assert_array_equal(s.draw(light, 20.2)[0], dark)
+        s.key(ord("b"), 21)
+        self.assertIsNone(s.loop)
+
     def test_formation(self):
         room = np.full((240, 320, 3), 200, np.uint8)
         person = room.copy()
@@ -24,8 +46,9 @@ class SceneTest(unittest.TestCase):
         s = Scene()
         room = np.zeros((540, 960, 3), np.uint8)
         live = np.full_like(room, 180)
-        s.key(98, 0)
-        s.draw(live, 4)
+        s.key(98, -5)
+        s.draw(live, -1)
+        s.draw(room, 0)
         self.assertIsNone(s.background)
         s.draw(room, 5)
         s.key(32, 5)
@@ -50,7 +73,8 @@ class SceneTest(unittest.TestCase):
     def test_empty_room(self):
         s = Scene()
         room = np.zeros((240, 320, 3), np.uint8)
-        s.key(ord("b"), 0)
+        s.key(ord("b"), -5)
+        s.draw(room, 0)
         s.draw(room, 5)
         s.key(13, 6)
         s.key(32, 7)
