@@ -12,12 +12,19 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--no-hands", action="store_true")
+    parser.add_argument("--ghost", action="store_true", help="Siluet samar tanpa foto latar")
+    parser.add_argument("--clean", action="store_true", help="Sembunyikan teks untuk OBS")
     args = parser.parse_args()
     scene = Scene()
+    scene.clean = args.clean
+    ghost = None
     hold = Hold()
     tracker = None
     camera = open_camera(args.camera)
     try:
+        if args.ghost:
+            from ghost import Ghost
+            ghost = Ghost()
         if not args.no_hands:
             try:
                 tracker = Tracker()
@@ -25,6 +32,8 @@ def main():
                 print(f"Deteksi tangan gagal: {error}. Gunakan Spasi.")
         while True:
             frame = read_frame(camera)
+            if ghost and (scene.started is None or scene.effect is None):
+                scene.background = ghost.render(frame)
             now = time.monotonic()
             count = 0
             if tracker and scene.background is not None and scene.started is None:
@@ -32,6 +41,11 @@ def main():
                 if hold.update(match, now):
                     scene.key(ord(" "), now)
             image, label = scene.draw(frame, now)
+            if ghost:
+                if scene.background is None:
+                    label = "" if scene.clean else "Posisikan kepala dan bahu di tengah kamera"
+                else:
+                    label = label.replace(" | B: ulang", " | Ghost")
             if label and scene.background is not None and tracker:
                 label += f" | Tangan: {count} | {hold.status}"
             if label:
@@ -42,11 +56,16 @@ def main():
             key = cv2.waitKey(1) & 255
             if key in (27, ord("q")) or cv2.getWindowProperty("Karasu", cv2.WND_PROP_VISIBLE) < 1:
                 break
+            if ghost and key == ord("b"):
+                ghost.close()
+                ghost = None
             scene.key(key, time.monotonic())
             if key == ord("b"):
                 hold = Hold()
     finally:
         camera.release()
+        if ghost:
+            ghost.close()
         cv2.destroyAllWindows()
         if tracker:
             tracker.close()
