@@ -1,43 +1,53 @@
-from effects import make_flock, render
+from effects import Dissolve
 
 
 class Scene:
     def __init__(self):
-        self.background = None
-        self.deadline = None
-        self.started = None
-        self.hidden = False
-        self.clean = False
-        self.flock = []
+        self.background = self.preview = self.deadline = None
+        self.started = self.effect = None
+        self.hidden = self.clean = False
+        self.last_space = float("-inf")
 
     def key(self, key, now):
+        if key == ord(" "):
+            gap = now - self.last_space
+            self.last_space = now
+            if gap < .65:
+                return
         if self.started is not None:
             return
         if key == ord("b"):
-            self.__init__()
+            self.preview = self.background = None
+            self.hidden = self.clean = False
             self.deadline = now + 5
+        elif key in (10, 13) and self.preview is not None:
+            self.background = self.preview
+            self.preview = None
         elif self.background is not None:
             if key == ord("c"):
                 self.clean = not self.clean
             elif key == ord(" "):
                 self.hidden = not self.hidden
                 self.started = now
-                self.flock = make_flock()
 
     def draw(self, frame, now):
         if self.deadline is not None:
             if now < self.deadline:
                 return frame.copy(), f"Keluar dari gambar: {self.deadline - now:.1f} detik"
-            self.background = frame.copy()
+            self.preview = frame.copy()
             self.deadline = None
+        if self.preview is not None:
+            return self.preview.copy(), "Latar kosong? Enter: pakai | B: ulang"
         if self.background is None:
-            return frame.copy(), "B: ambil latar | Q: keluar"
-        progress = 1.0
+            return frame.copy(), "B: ambil latar kosong | Q: keluar"
+        label = "Spasi: kembali" if self.hidden else "Spasi: hilang"
         if self.started is not None:
-            progress = min(1, (now - self.started) / 1.9)
-            if progress >= 1:
-                self.started = None
-        if not self.hidden:
-            progress = 1 - progress
-        image = render(frame, self.background, progress, self.flock)
-        return image, "" if self.clean else "Spasi: efek | B: ulang | C: teks | Q: keluar"
+            t = (now - self.started) / 1.9
+            if t < 1:
+                if self.effect is None:
+                    self.effect = Dissolve(frame, self.background)
+                image = self.effect.render(self.background, t if self.hidden else 1 - t)
+                return image, ""
+            self.started = self.effect = None
+        image = self.background if self.hidden else frame
+        return image.copy(), "" if self.clean else label + " | B: ulang | C: teks | Q: keluar"
