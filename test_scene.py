@@ -1,9 +1,25 @@
 import unittest
 import numpy as np
 from main import Scene
+from effects import Formation, CROW_COUNT
 
 
 class SceneTest(unittest.TestCase):
+    def test_formation(self):
+        room = np.full((240, 320, 3), 200, np.uint8)
+        person = room.copy()
+        person[40:, 100:220] = 80
+        effect = Formation(person, room)
+        self.assertEqual(len(effect.birds), CROW_COUNT)
+        np.testing.assert_array_equal(effect.render(room, 0, person), room)
+        for start, land, sx, sy, x, y, *_ in effect.birds:
+            self.assertTrue(sx < 0 or sx > 320 or sy < 0)
+            self.assertLessEqual(effect.arrival[y, x], land + .015)
+        partial = effect.render(room, .65, person)
+        self.assertTrue(np.any(partial[:, :, 0] == 80))
+        np.testing.assert_array_equal(effect.render(room, .95, person), person)
+        np.testing.assert_array_equal(effect.render(room, 1, room), room)
+
     def test_cycle(self):
         s = Scene()
         room = np.zeros((540, 960, 3), np.uint8)

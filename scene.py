@@ -1,4 +1,4 @@
-from effects import Dissolve
+from effects import Dissolve, Formation
 
 
 class Scene:
@@ -45,8 +45,12 @@ class Scene:
             t = (now - self.started) / 1.9
             if t < 1:
                 if self.effect is None:
-                    self.effect = Dissolve(frame, self.background)
-                image = self.effect.render(self.background, t if self.hidden else 1 - t)
+                    animation = Dissolve if self.hidden else Formation
+                    self.effect = animation(frame, self.background)
+                if self.hidden:
+                    image = self.effect.render(self.background, t)
+                else:
+                    image = self.effect.render(self.background, t, frame)
                 return image, ""
             self.started = self.effect = None
         image = self.background if self.hidden else frame
