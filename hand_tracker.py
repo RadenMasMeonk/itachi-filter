@@ -19,15 +19,17 @@ def is_seal(hands):
 
         if not upright(8):
             continue
-        if (upright(12) and dist(points[8], points[12]) < .48 * palm
+        if (upright(12) and dist(points[8], points[12]) < .58 * palm
                 and not upright(16) and not upright(20)):
             return True
         tips.append((points[8], palm))
     return (len(tips) == 2 and
-            dist(tips[0][0], tips[1][0]) < .65 * min(tips[0][1], tips[1][1]))
+            dist(tips[0][0], tips[1][0]) < .78 * min(tips[0][1], tips[1][1]))
 
 
 class Hold:
+    TRIGGER = .80
+
     def __init__(self):
         self.start = self.released = None
         self.locked = False
@@ -39,18 +41,21 @@ class Hold:
                 self.released = None
             elif self.released is None:
                 self.released = now
-            elif now - self.released >= .45:
+            elif now - self.released >= .25:
                 self.__init__()
             return False
         if not match:
+            if self.start is not None and now - self.last_match < .12:
+                return False
             self.start = None
             self.status = "Segel: siap"
             return False
+        self.last_match = now
         if self.start is None:
             self.start = now
         progress = (now - self.start) / .6
-        if progress < 1:
-            self.status = f"Tahan: {progress:.0%}"
+        if progress < self.TRIGGER:
+            self.status = f"Tahan: {int(progress * 100)}/80%"
             return False
         self.locked = True
         self.status = "Lepas segel"

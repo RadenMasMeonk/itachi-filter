@@ -8,6 +8,16 @@ from scene import Scene
 from hand_tracker import Hold, Tracker
 
 
+def handle_sign(scene, hold, tracker, frame, now):
+    # Watch for release during the animation on raw webcam frames.
+    if scene.started is not None and not hold.locked:
+        return 0
+    match, count = tracker.detect(frame, now)
+    if hold.update(match, now):
+        scene.key(ord(" "), now)
+    return count
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--camera", type=int, default=0)
@@ -36,10 +46,8 @@ def main():
                 scene.background = ghost.render(frame)
             now = time.monotonic()
             count = 0
-            if tracker and scene.background is not None and scene.started is None:
-                match, count = tracker.detect(frame, now)
-                if hold.update(match, now):
-                    scene.key(ord(" "), now)
+            if tracker and scene.background is not None:
+                count = handle_sign(scene, hold, tracker, frame, now)
             image, label = scene.draw(frame, now)
             if ghost:
                 if scene.background is None:

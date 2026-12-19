@@ -5,6 +5,22 @@ from hand_tracker import Hold, Tracker, is_seal
 
 
 class HandTests(unittest.TestCase):
+    def test_return_without_keyboard(self):
+        from unittest.mock import Mock
+        from main import handle_sign, Scene
+        scene, hold, tracker = Scene(), Hold(), Mock()
+        frame = np.zeros((90, 160, 3), np.uint8)
+        scene.background = frame.copy()
+        for t, match, hidden in [(0, True, False), (.47, True, False),
+                                 (.48, True, True), (.6, False, True),
+                                 (.9, False, True), (2.5, True, True),
+                                 (2.6, True, True), (2.68, False, True),
+                                 (2.72, True, True), (3.09, True, False)]:
+            tracker.detect.return_value = (match, int(match))
+            handle_sign(scene, hold, tracker, frame, t)
+            scene.draw(frame, t)
+            self.assertEqual(scene.hidden, hidden, t)
+
     def test_poses(self):
         hand = [(100, 100)] * 21
         hand[0] = (100, 200)
