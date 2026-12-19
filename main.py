@@ -18,13 +18,34 @@ def handle_sign(scene, hold, tracker, frame, now):
     return count
 
 
-def main():
+def check_models():
+    import numpy as np
+    from ghost import Ghost
+
+    frame = np.zeros((360, 640, 3), dtype=np.uint8)
+    tracker = Tracker()
+    try:
+        tracker.detect(frame, 0)
+    finally:
+        tracker.close()
+    ghost = Ghost()
+    try:
+        ghost.render(frame)
+    finally:
+        ghost.close()
+    print("OK - hand tracking and segmentation")
+
+
+def main(ghost_default=False):
     parser = argparse.ArgumentParser()
+    parser.add_argument("--check-models", action="store_true", help="Test models without opening the webcam")
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--no-hands", action="store_true")
-    parser.add_argument("--ghost", action="store_true", help="Siluet samar tanpa foto latar")
+    parser.add_argument("--ghost", default=ghost_default, action="store_true", help="Siluet samar tanpa foto latar")
     parser.add_argument("--clean", action="store_true", help="Sembunyikan teks untuk OBS")
     args = parser.parse_args()
+    if args.check_models:
+        return check_models()
     scene = Scene()
     scene.clean = args.clean
     ghost = None

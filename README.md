@@ -77,6 +77,29 @@ python main.py --ghost
 
 Ghost mode segments your body and blends it into a softened, shadowy background, so you can create the disappearing effect without an empty-room snapshot. The background updates continuously while the effect is idle.
 
+## Windows release
+
+Double-click `Karasu-Ghost.exe` to start Ghost Mode without capturing a
+background. Press C to hide controls for OBS. Build this edition with
+`.\build.ps1 -Ghost` and upload the matching EXE and SHA-256 file from `dist`.
+
+Download `Karasu.exe` from Releases. Double-click for manual background capture
+or run `.\Karasu.exe --ghost --clean` in PowerShell for OBS. Both models are
+bundled. OBS is separate and only needed for virtual camera output.
+
+To rebuild from the repository root using PowerShell on Windows:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\build.ps1
+```
+
+The script runs both models on a blank frame without opening the webcam.
+Attach `dist/Karasu.exe` and `dist/Karasu.exe.sha256` to the release.
+To verify a download, compare `(Get-FileHash .\Karasu.exe).Hash` with
+the hash in the checksum file.
+
 ## Running tests
 
 ```bash
